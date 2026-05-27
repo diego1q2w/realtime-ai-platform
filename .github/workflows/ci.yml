@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docs:
+    name: Docs sanity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check README links
+        run: |
+          # Until we have Go/Python code, the only check is that README
+          # and ARCHITECTURE link targets exist.
+          for f in $(grep -oP '\]\(\K[^)]+' README.md ARCHITECTURE.md | grep -v '^http' | grep -v '^#' | sort -u); do
+            if [ ! -e "$f" ]; then
+              echo "Broken link: $f"
+              exit 1
+            fi
+          done
+          echo "All internal links OK."
+
+  # Go and Python jobs will be added when code lands in Iteration 1+.
+  # go:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - uses: actions/setup-go@v5
+  #       with: { go-version: '1.23' }
+  #     - run: go build ./...
+  #     - run: go test ./...
